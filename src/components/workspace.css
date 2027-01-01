@@ -1,0 +1,374 @@
+.fp-shell {
+  --fp-bg: #f6f8fc;
+  font-size: 14px;
+}
+.fp-main {
+  max-width: 1240px;
+  overflow-wrap: anywhere;
+}
+.fp-nav__link {
+  white-space: nowrap;
+  min-height: 42px;
+}
+.topbar,
+.profile,
+.line,
+.actions,
+.small,
+.icon,
+.pill,
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.line,
+.actions {
+  flex-wrap: wrap;
+}
+.line,
+.topbar {
+  justify-content: space-between;
+}
+.topbar {
+  padding: 14px 32px;
+  background: white;
+  border-bottom: 1px solid var(--fp-border);
+  color: var(--fp-text-secondary);
+}
+.profile strong {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.plan,
+.pill {
+  display: inline-flex;
+  text-transform: capitalize;
+  font-weight: 600;
+  font-size: 12px;
+  border-radius: 20px;
+  padding: 4px 10px;
+  background: #eef2ff;
+  color: #3848af;
+}
+.profile .plan {
+  margin-right: 10px;
+}
+.panel,
+dialog {
+  background: white;
+  border: 1px solid var(--fp-border);
+  box-shadow: 0 2px 4px #19294005;
+  border-radius: 15px;
+  padding: 22px;
+  color: var(--fp-text-secondary);
+  min-width: 0;
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.panel h2,
+dialog h2,
+.panel strong,
+.panel h3,
+.panel h4 {
+  color: var(--fp-text);
+  font-weight: 600;
+}
+.panel h2,
+dialog h2 {
+  font-size: 17px;
+  letter-spacing: -0.025em;
+}
+.panel h3 {
+  margin: 18px 0 8px;
+}
+.panel strong {
+  display: block;
+}
+.panel a {
+  font-weight: 600;
+  font-size: 13px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.metrics .panel {
+  gap: 6px;
+  font-weight: 500;
+}
+.metrics b {
+  font-size: 32px;
+  color: var(--fp-text);
+  letter-spacing: -0.04em;
+}
+.metrics span,
+.pager {
+  color: var(--fp-text-muted);
+  font-size: 13px;
+}
+.metrics svg,
+.panel h2 svg {
+  color: #2563eb;
+}
+.metrics section:nth-child(2) svg {
+  color: #059669;
+}
+.metrics section:nth-child(3) svg {
+  color: #bb7200;
+}
+.metrics section:nth-child(4) svg,
+.danger {
+  color: #c53030;
+}
+.score {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin-right: 10px;
+}
+.score b {
+  display: grid;
+  place-items: center;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  background: white;
+  font-size: 23px;
+  color: var(--fp-text);
+}
+progress {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--fp-primary);
+}
+.small,
+.icon,
+.panel select,
+dialog input {
+  background: white;
+  color: var(--fp-text-secondary);
+  border: 1px solid var(--fp-border-strong);
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 9px;
+  cursor: pointer;
+  max-width: 100%;
+}
+.icon {
+  background: transparent;
+  border: none;
+  padding: 9px;
+  color: inherit;
+}
+.icon.danger {
+  color: #c53030;
+}
+.small:hover,
+.small[aria-pressed='true'],
+.icon:hover {
+  color: var(--fp-primary);
+  background: var(--fp-primary-soft);
+}
+.small:disabled,
+.icon:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.pill:before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.pill.completed,
+.pill.active,
+.pill.low {
+  background: #e3f8ef;
+  color: #06714e;
+}
+.pill.paused,
+.pill.free {
+  background: #f1f5f9;
+  color: #475569;
+}
+.pill.pending,
+.pill.medium {
+  background: #fff5db;
+  color: #955500;
+}
+.pill.failed,
+.pill.high,
+.error {
+  color: #a02525;
+  background: #fff0f0;
+}
+.scroll {
+  overflow: auto;
+}
+.panel table {
+  border-collapse: collapse;
+  text-align: left;
+  width: 100%;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.panel th,
+.panel td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--fp-border);
+}
+.panel th {
+  font-size: 12px;
+  font-weight: 600;
+  background: #f7f9fc;
+}
+.panel td strong {
+  max-width: 220px;
+  white-space: normal;
+}
+.panel tbody tr:hover {
+  background: #fafbfe;
+}
+dialog {
+  width: min(440px, 92vw);
+  margin: auto;
+  overflow-wrap: anywhere;
+  box-shadow: var(--fp-shadow-md);
+}
+dialog::backdrop {
+  background: #0b173955;
+}
+dialog form {
+  margin-top: 14px;
+}
+dialog input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px;
+  cursor: text;
+}
+dialog label {
+  display: block;
+  font-weight: 600;
+  margin-top: 14px;
+}
+dialog p {
+  margin-top: 14px;
+}
+dialog .actions {
+  margin-top: 24px;
+  justify-content: flex-end;
+}
+dialog [role='alert'],
+.panel [role='alert'] {
+  color: #ae2828;
+}
+.notice {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #14233e;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 12px;
+  z-index: 99;
+  font-size: 14px;
+}
+.error,
+.skeleton {
+  padding: 18px;
+  border-radius: 12px;
+}
+.skeleton {
+  min-height: 110px;
+  background: linear-gradient(110deg, #e7edf4, #f8fafc, #e7edf4);
+}
+.panel summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #1e40af;
+}
+.panel details,
+.panel article,
+.check {
+  border-top: 1px solid var(--fp-border);
+  padding: 14px 0;
+}
+.panel article > * {
+  margin-bottom: 8px;
+}
+@media (max-width: 900px) {
+  .topbar,
+  .profile strong {
+    display: none;
+  }
+  .profile .plan {
+    margin: 0;
+  }
+  .fp-mobile-nav .fp-nav__link {
+    font-size: 13px;
+  }
+  .fp-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 1100px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .panel {
+    padding: 15px;
+  }
+  .metrics {
+    gap: 10px;
+  }
+  .metrics svg {
+    display: none;
+  }
+  .fp-page-header {
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .fp-mobile-header__row .fp-brand {
+    font-size: 16px;
+  }
+  .profile {
+    gap: 4px;
+  }
+  .profile .plan {
+    padding: 4px 7px;
+  }
+  .profile .fp-avatar {
+    width: 27px;
+    height: 27px;
+  }
+  .small {
+    padding: 9px;
+  }
+  .panel .actions {
+    gap: 6px;
+  }
+  .fp-main {
+    padding: 22px 14px;
+  }
+  .notice {
+    width: max-content;
+    max-width: 90%;
+  }
+}
