@@ -17,7 +17,11 @@ function AI({ audit }: { audit: Audit }) {
     mutationFn: () => generate(audit._id),
     onSuccess: (result) => {
       client.setQueryData<Audit[]>(['workspace', 'audits', audit._id], (old) =>
-        old?.map((a) => ({ ...a, aiRecommendations: result })),
+        old?.map((a) => ({
+          ...a,
+          aiRecommendations: result,
+          aiStatus: 'completed' as const,
+        })),
       )
       notify('Recommendations ready')
     },
@@ -66,6 +70,19 @@ function AI({ audit }: { audit: Audit }) {
           </>
         ) : (
           <>
+            {audit.aiStatus === 'pending' && (
+              <p role="status">
+                Generating recommendations in the background. This report
+                refreshes automatically for up to three minutes. You can return
+                later or refresh manually.
+              </p>
+            )}
+            {audit.aiStatus === 'failed' && (
+              <p>
+                Automatic generation failed. Your report is saved. You can retry
+                below.
+              </p>
+            )}
             {mutation.error && (
               <p role="alert">
                 {isHttpStatus(mutation.error, 409)
@@ -75,10 +92,18 @@ function AI({ audit }: { audit: Audit }) {
             )}
             <button
               className="small"
-              disabled={mutation.isPending || !audit.report}
+              disabled={
+                mutation.isPending ||
+                !audit.report ||
+                audit.aiStatus === 'pending'
+              }
               onClick={() => mutation.mutate()}
             >
-              {mutation.isPending ? 'Generating…' : 'Generate recommendations'}
+              {mutation.isPending || audit.aiStatus === 'pending'
+                ? 'Generating…'
+                : audit.aiStatus === 'failed'
+                  ? 'Retry recommendations'
+                  : 'Generate recommendations'}
             </button>
           </>
         ))}
@@ -92,7 +117,11 @@ function Detail({ id }: { id: string }) {
     site = sites.data?.find((s) => s._id === a?.websiteId)
   return (
     <AppShell>
-      <Link to="/audits">← Audit history</Link>
+      {site ? (
+        <Link to={'/websites/' + site._id}>← {site.name}</Link>
+      ) : (
+        <Link to="/audits">← Audit history</Link>
+      )}
       <Title
         name={site?.name ?? a?.report?.websiteUrl ?? 'Audit report'}
         hint={'Scheduled ' + date(a?.scheduledAt)}
@@ -115,6 +144,9 @@ function Detail({ id }: { id: string }) {
                 <Score value={a.score} />
                 <div>
                   <Badge value={a.status} />
+                  {a.report?.websiteUrl && (
+                    <p>Audited URL · {a.report.websiteUrl}</p>
+                  )}
                   {busy(a) ? (
                     <p>
                       Checking progress every 10 seconds for up to three

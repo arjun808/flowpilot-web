@@ -1,5 +1,5 @@
 import type { Report, Page } from '../../types/workspace'
-import { Card } from '../../components/UI'
+import { Card, Score } from '../../components/UI'
 function Check({
   name,
   ok,
@@ -31,6 +31,15 @@ function PageChecks({ page: p }: { page: Page }) {
     <div className="grid gap-5 md:grid-cols-2">
       <div>
         <h3>Performance & security</h3>
+        {p.performance?.pageSizeBytes != null && (
+          <div className="line check">
+            HTML size
+            <strong>
+              {(p.performance.pageSizeBytes / 1024).toFixed(1)} KiB ·{' '}
+              {p.performance.pageSizeBytes.toLocaleString()} bytes
+            </strong>
+          </div>
+        )}
         <Check
           name="Response time ≤ 2 seconds"
           value={ms == null ? undefined : ms + ' ms'}
@@ -54,6 +63,11 @@ function PageChecks({ page: p }: { page: Page }) {
       </div>
       <div>
         <h3>Search optimization</h3>
+        {s?.headingCount != null && (
+          <div className="line check">
+            Headings (H1–H6)<strong>{s.headingCount}</strong>
+          </div>
+        )}
         <Check
           name="Title"
           value={s?.title}
@@ -78,6 +92,56 @@ function PageChecks({ page: p }: { page: Page }) {
 export function ReportView({ report: r }: { report: Report }) {
   return (
     <>
+      {r.categoryScores && (
+        <Card>
+          <h2>Category scores</h2>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {Object.entries(r.categoryScores).map(([category, value]) => (
+              <div key={category} className="grid justify-items-center gap-2">
+                <Score value={value} />
+                <strong className="capitalize">
+                  {category === 'seo' ? 'SEO' : category}
+                </strong>
+              </div>
+            ))}
+          </div>
+          <p>
+            Each score shows the percentage of checks passed. The overall score
+            counts all checks equally.
+          </p>
+        </Card>
+      )}
+      {r.issues && (
+        <Card>
+          <h2>Issues found · {r.issues.length}</h2>
+          {r.issues.length === 0 ? (
+            <p>All measured checks passed.</p>
+          ) : (
+            Array.from(new Set(r.issues.map((i) => i.url ?? 'Site-wide'))).map(
+              (url) => {
+                const issues = r.issues?.filter(
+                  (i) => (i.url ?? 'Site-wide') === url,
+                )
+                return (
+                  <details key={url}>
+                    <summary>
+                      {url} ({issues?.length})
+                    </summary>
+                    {issues?.map((i, index) => (
+                      <div className="check" key={i.code + index}>
+                        <strong className="capitalize">
+                          {i.category === 'seo' ? 'SEO' : i.category}
+                        </strong>
+                        {i.message}
+                      </div>
+                    ))}
+                  </details>
+                )
+              },
+            )
+          )}
+        </Card>
+      )}
       <Card>
         <h2>Site checks</h2>
         <Check

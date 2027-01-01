@@ -14,6 +14,10 @@ export async function change(action: Action) {
     return
   }
   const path = '/websites/' + action.site._id
+  if (action.kind === 'edit') {
+    await apiClient.patch(path, action.changes, { timeout: 30000 })
+    return
+  }
   if (action.kind === 'audit')
     return (
       await apiClient.post<ApiSuccessResponse<{ auditId: string }>>(
@@ -34,4 +38,14 @@ export async function generate(id: string) {
       { timeout: 100000 },
     )
   ).data.data
+}
+
+export async function setAccountDisabled({
+  id,
+  disabled,
+}: {
+  id: string
+  disabled: boolean
+}) {
+  await apiClient.patch('/admin/users/' + id + '/status', { disabled })
 }

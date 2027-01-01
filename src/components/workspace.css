@@ -372,3 +372,19 @@ dialog [role='alert'],
     max-width: 90%;
   }
 }
+
+.account-dialog {
+  margin-top: 16px;
+}
+.account-dialog .actions {
+  margin-top: 22px;
+  justify-content: flex-end;
+}
+.fp-btn.disable-account {
+  background: var(--fp-danger-text);
+  color: white;
+}
+.pill.disabled {
+  background: var(--fp-danger-soft);
+  color: var(--fp-danger-text);
+}

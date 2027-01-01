@@ -13,6 +13,7 @@ const Websites = lazy(() =>
     default: m.Websites,
   })),
 )
+const WebsiteDetail = lazy(() => import('../features/websites/WebsiteDetail'))
 const History = lazy(() =>
   import('../features/audits/History').then((m) => ({ default: m.History })),
 )
@@ -74,6 +75,7 @@ export function AppRouter() {
           {/* Authenticated routes */}
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/websites/:websiteId" element={<WebsiteDetail />} />
             <Route path="/websites" element={<Websites />} />
             <Route path="/audits" element={<History />} />
             <Route path="/audits/:auditId" element={<Details />} />

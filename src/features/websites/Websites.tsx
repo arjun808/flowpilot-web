@@ -3,8 +3,16 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from 'react-router-dom'
-import { Plus, Globe, Trash2, Play, Pause, ScanLine } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import {
+  Plus,
+  Pencil,
+  Globe,
+  Trash2,
+  Play,
+  Pause,
+  ScanLine,
+} from 'lucide-react'
 import { AppShell } from '../../components/AppShell'
 import { Badge, Card, Dialog, State, Title } from '../../components/UI'
 import { date, notify } from '../../lib/ui'
@@ -29,18 +37,21 @@ const schema = z.object({
 })
 const labels = {
   add: 'Add website',
+  edit: 'Edit website',
   delete: 'Delete website',
   pause: 'Pause monitoring',
   resume: 'Resume monitoring',
   audit: 'Run audit',
 }
-function Controls({
+export function Controls({
   site,
   blocked = false,
+  auditing = false,
   retry = false,
 }: {
   site?: Site
   blocked?: boolean
+  auditing?: boolean
   retry?: boolean
 }) {
   const [mode, set] = useState<Action['kind']>()
@@ -49,7 +60,7 @@ function Controls({
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, dirtyFields, isDirty },
     reset,
   } = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema) })
   const mutation = useMutation({
@@ -59,6 +70,7 @@ function Controls({
       notify(
         {
           add: 'Website added',
+          edit: 'Website updated',
           pause: 'Monitoring paused',
           resume: 'Monitoring resumed',
           delete: 'Website deleted',
@@ -67,6 +79,7 @@ function Controls({
       )
       set(undefined)
       reset()
+      mutation.reset()
       if (id) navigate('/audits/' + id)
     },
     onError: () => {
@@ -74,6 +87,19 @@ function Controls({
     },
   })
   const locked = mutation.isPending
+  const editing = mode === 'edit'
+  const showForm = editing || mode === 'add'
+  const submit = handleSubmit((input) => {
+    if (locked) return
+    if (mode === 'add') mutation.mutate({ ...input, kind: 'add' })
+    if (editing && site && isDirty) {
+      const changes = {
+        ...(dirtyFields.name ? { name: input.name } : {}),
+        ...(dirtyFields.url ? { url: input.url } : {}),
+      }
+      mutation.mutate({ kind: 'edit', site, changes })
+    }
+  })
   function close() {
     if (!locked) {
       set(undefined)
@@ -103,6 +129,18 @@ function Controls({
             <>
               <button
                 className="small"
+                aria-label={'Edit ' + site.name}
+                onClick={() => {
+                  reset({ name: site.name, url: site.url })
+                  mutation.reset()
+                  set('edit')
+                }}
+              >
+                <Pencil size={15} />
+                Edit
+              </button>
+              <button
+                className="small"
                 onClick={() => set(pause ? 'resume' : 'pause')}
               >
                 {pause ? <Play size={15} /> : <Pause size={15} />}
@@ -123,26 +161,39 @@ function Controls({
         <Dialog title={labels[mode]} locked={locked} close={close}>
           <form
             noValidate
-            onSubmit={handleSubmit((input) =>
-              mutation.mutate({ ...input, kind: 'add' }),
-            )}
+            onSubmit={showForm ? submit : (e) => e.preventDefault()}
           >
-            {mode === 'add' ? (
+            {showForm ? (
               <>
                 <label>
                   Website name
-                  <input placeholder="My store" {...register('name')} />
+                  <input
+                    readOnly={locked}
+                    placeholder="My store"
+                    {...register('name')}
+                  />
                 </label>
                 <span role="alert">{errors.name?.message}</span>
                 <label>
                   Website URL
                   <input
                     type="url"
+                    readOnly={locked || (editing && auditing)}
                     placeholder="https://example.com"
                     {...register('url')}
                   />
                 </label>
                 <span role="alert">{errors.url?.message}</span>
+                {editing && auditing && (
+                  <p>
+                    URL editing is available after the current audit finishes.
+                  </p>
+                )}
+                {editing && (
+                  <p>
+                    Existing reports and the next audit date stay unchanged.
+                  </p>
+                )}
                 <p>
                   Monitoring starts at the site origin. Paths and query strings
                   are removed.
@@ -163,7 +214,7 @@ function Controls({
             {mutation.error && (
               <p role="alert">
                 {isHttpStatus(mutation.error, 409) &&
-                mode === 'add' &&
+                showForm &&
                 getApiErrorMessage(mutation.error).includes('unique')
                   ? 'This website is already registered.'
                   : getApiErrorMessage(mutation.error)}
@@ -180,14 +231,21 @@ function Controls({
               </button>
               <button
                 className="fp-btn fp-btn--primary"
-                disabled={locked}
-                type={mode === 'add' ? 'submit' : 'button'}
+                disabled={
+                  locked ||
+                  (editing && (!isDirty || (auditing && !!dirtyFields.url)))
+                }
+                type={showForm ? 'submit' : 'button'}
                 onClick={() => {
-                  if (site && mode !== 'add')
+                  if (site && mode !== 'add' && mode !== 'edit')
                     mutation.mutate({ site, kind: mode })
                 }}
               >
-                {locked ? 'Please wait…' : labels[mode]}
+                {locked
+                  ? 'Please wait…'
+                  : editing
+                    ? 'Save changes'
+                    : labels[mode]}
               </button>
             </div>
           </form>
@@ -237,14 +295,23 @@ export function Websites() {
               <div className="line">
                 <div className="actions">
                   <Globe size={20} />
-                  <h2>{site.name}</h2>
+                  <h2>
+                    <Link
+                      style={{ fontSize: 'inherit' }}
+                      to={'/websites/' + site._id}
+                    >
+                      {site.name}
+                    </Link>
+                  </h2>
                   <Badge value={site.status} />
                 </div>
                 <Controls
                   site={site}
+                  auditing={!!active}
                   blocked={!due || !!active || activity.isPending}
                 />
               </div>
+              <Link to={'/websites/' + site._id}>View website history →</Link>
               <div className="grid gap-4 sm:grid-cols-3">
                 <div>
                   Website<strong>{site.url}</strong>
